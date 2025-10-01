@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DAA PROJECT</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background-color: black;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      color: white;
+      font-size: 3em;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 50px;
+      display: inline-block;
+      padding: 10px 20px;
+      border: 3px solid white;
+    }
+
+    .glow-button {
+      padding: 15px 40px;
+      font-size: 1.5em;
+      color: white;
+      background-color: grey;
+      border: 2px solid gold;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      transition: 0.3s ease;
+      box-shadow: 0 0 10px gold;
+    }
+
+    .glow-button::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      bottom: -5px;
+      background: gold;
+      z-index: -1;
+      filter: blur(10px);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: 12px;
+    }
+
+    .glow-button:hover::before {
+      opacity: 1;
+    }
+
+    .glow-button:hover {
+      box-shadow: 0 0 20px gold, 0 0 40px gold;
+    }
+
+    .welcome-text {
+      color: white;
+      margin-bottom: 30px;
+      font-size: 1.2em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>HAPPY TO HAVE YOU ON BOARD</h1>
+  <div class="welcome-text">Welcome, {{ username }}! Get ready for your learning.</div>
+  <button class="glow-button" onclick="startQuiz()">Keep Going</button>
+
+  <script>
+    function startQuiz() {
+      fetch('/get_questions')
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === "success") {
+            window.location.href = "/about";
+          } else {
+            alert("Could move to next page: " + data.message);
+          }
+        })
+        .catch(error => {
+          alert("Error: " + error);
+        });
+    }
+  </script>
+</body>
+</html>

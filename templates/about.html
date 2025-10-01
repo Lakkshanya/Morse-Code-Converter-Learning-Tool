@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About Us – LearnCompress</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      animation: fadeInBody 1s ease-in;
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      background-color: #1e1e1e;
+      padding: 3rem 1rem 2rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      color: #4dd0e1;
+      margin-bottom: 0.5rem;
+      animation: fadeInTitle 1.2s ease;
+    }
+
+    .intro {
+      font-size: 1.2rem;
+      color: #bdbdbd;
+      animation: fadeInSubtitle 1.4s ease;
+    }
+
+    @keyframes fadeInTitle {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInSubtitle {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .image-container {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .image-container img {
+      width: 280px;
+      max-width: 90%;
+      border-radius: 1rem;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+      transition: transform 0.5s ease;
+    }
+
+    .image-container img:hover {
+      transform: scale(1.05);
+    }
+
+    main {
+      padding: 2.5rem 1.5rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    details {
+      background-color: #1f1f1f;
+      border-left: 5px solid #4dd0e1;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      transition: background-color 0.3s, transform 0.3s;
+    }
+
+    details:hover {
+      transform: translateY(-2px);
+    }
+
+    summary {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #4dd0e1;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "▶";
+      margin-right: 8px;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    p {
+      margin-top: 0.8rem;
+      color: #dcdcdc;
+      line-height: 1.6;
+    }
+
+    #start-learning {
+      display: block;
+      margin: 3rem auto;
+      padding: 0.9rem 2.2rem;
+      font-size: 1.1rem;
+      background-color: #4dd0e1;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    #start-learning:hover {
+      background-color: #26c6da;
+      transform: scale(1.03);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: #1a1a1a;
+      color: #aaaaaa;
+      font-size: 0.9rem;
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Unlock the Power of Data</h1>
+    <p class="intro">Welcome to your journey in decoding and data compression!</p>
+    <div class="image-container">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWzMhzY6PxXofk3UnoQR-1P6oZ2jcl9skKHg&s" alt="UI UX Illustration">
+    </div>
+  </header>
+
+  <main>
+    <details>
+      <summary>📡 Morse Code</summary>
+      <p>Morse Code is a method of transmitting text information as a series of on-off tones, lights, or clicks. It represents letters and numbers using sequences of dots (.) and dashes (–). It’s one of the earliest forms of digital communication.</p>
+    </details>
+
+    <details>
+      <summary>🧠 Huffman Coding</summary>
+      <p>Huffman Coding is a lossless data compression technique. It works by assigning shorter binary codes to more frequent characters and longer codes to less frequent ones, significantly reducing the overall size of the data.</p>
+    </details>
+
+    <details>
+      <summary>⚙ Why Compression & Optimization Matter</summary>
+      <p>Compression saves storage space and speeds up data transmission. Optimization improves performance, reduces load times, and enhances user experience—making systems more efficient and cost-effective.</p>
+    </details>
+
+    <button id="start-learning" onclick="window.open('/quiz')">Start Learning</button>
+  </main>
+  <script>
+    document.getElementById('start-learning').addEventListener('click', () => {
+      alert('Redirecting you to the learning modules...');
+    });
+  </script>
+</body>
+</html>

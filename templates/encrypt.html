@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Encrypt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1e1d1f, #aa75a4);
+      color: #f6efef;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      animation: fadeInBody 1.2s ease-in;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 40px;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+      animation: slideDown 1s ease forwards;
+      opacity: 0;
+    }
+
+    .back {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      text-decoration: none;
+      color: #f7f4f4;
+      background: rgba(151, 131, 2, 0.973);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s;
+      backdrop-filter: blur(8px);
+    }
+
+    .back:hover {
+      background: rgba(14, 0, 65, 0.386);
+      transform: translateY(-2px);
+    }
+
+    textarea {
+      width: 80%;
+      max-width: 700px;
+      height: 130px;
+      padding: 18px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f3f0f0;
+      font-weight: bold;
+      backdrop-filter: blur(12px);
+      margin-bottom: 25px;
+      transition: all 0.4s ease;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 1s ease;
+    }
+
+    textarea::placeholder {
+      color: #ccc;
+    }
+
+    textarea:focus {
+      outline: none;
+      background: rgba(16, 16, 16, 0.15);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.582);
+    }
+
+    .btn {
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(45deg, #fc466b, #3f5efb);
+      color: #f6f2f2;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .output {
+      margin-top: 35px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px 35px;
+      border-radius: 16px;
+      backdrop-filter: blur(15px);
+      width: 80%;
+      max-width: 700px;
+      animation: fadeIn 1s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .output p {
+      font-size: 1.3rem;
+      line-height: 1.7;
+      color: #111111;
+      text-align: center;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(-30px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 12px #fc466b, 0 0 20px #3f5efb;
+      }
+      50% {
+        box-shadow: 0 0 20px #3f5efb, 0 0 30px #fc466b;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="back">← Back</a>
+  <h1>Encrypt Text to Huffman & Morse Code</h1>
+  <textarea id="input" placeholder="Enter text to encode (e.g. HELLO)"></textarea><br>
+  <button class="btn" onclick="encrypt()">Encrypt</button>
+  <div class="output" id="output"></div>
+
+  <script>
+    const charToHuffman = {
+      'H': '110', 'E': '111', 'L': '0', 'O': '10',
+      'A': '011', 'B': '0101', 'C': '0100', 'D': '0011', 'F': '0010',
+      'G': '0001', 'I': '1010', 'J': '1011', 'K': '1000', 'M': '0111',
+      'N': '0110', 'P': '1001', 'Q': '1100', 'R': '010', 'S': '000',
+      'T': '1111', 'U': '1110', 'V': '1101', 'W': '10100', 'X': '10010',
+      'Y': '10011', 'Z': '11010'
+    };
+
+    const binaryToMorse = {
+      '0': '.',
+      '1': '-'
+    };
+
+    function encrypt() {
+      const textInput = document.getElementById('input').value.trim().toUpperCase();
+      if (!textInput) {
+        document.getElementById('output').innerHTML = `<p><strong>Error:</strong> Please enter text!</p>`;
+        return;
+      }
+
+      const huffmanCodes = textInput.split('').map(char => charToHuffman[char] || '?');
+      const huffmanBinary = huffmanCodes.join(' ');
+
+      const morseCode = huffmanCodes.map(code => {
+        return code.split('').map(bit => binaryToMorse[bit] || '').join('');
+      }).join(' ');
+
+      document.getElementById('output').innerHTML = ` 
+        <p><strong>Huffman Codes:</strong> ${huffmanBinary}</p>
+        <p><strong>Morse Code:</strong> ${morseCode}</p>
+      `;
+    }
+  </script>
+</body>
+</html>

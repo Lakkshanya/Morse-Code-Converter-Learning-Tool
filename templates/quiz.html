@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Huffman Morse Quiz</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Roboto Mono', monospace;
+      background: linear-gradient(120deg, #b3e5fc, #e1bee7);
+      color: #333;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #512da8, #7e57c2);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 20;
+    }
+
+    .navbar h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 40px;
+      background-color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      border-radius: 6px;
+      display: none;
+      min-width: 150px;
+      padding: 10px;
+      z-index: 1000;
+    }
+
+    .dropdown-menu.active {
+      display: block;
+    }
+
+    .dropdown-menu p {
+      margin: 0 0 8px;
+      font-weight: bold;
+      color: #512da8;
+    }
+
+    .dropdown-menu button {
+      background: none;
+      border: none;
+      color: #512da8;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px 0;
+      width: 100%;
+      text-align: left;
+    }
+
+    .question-slide {
+      padding: 30px;
+      max-width: 800px;
+      margin: 0 auto;
+      transition: transform 0.5s ease;
+    }
+
+    .slide-in-right {
+      animation: slideInRight 0.5s ease forwards;
+    }
+
+    .slide-in-left {
+      animation: slideInLeft 0.5s ease forwards;
+    }
+
+    @keyframes slideInRight {
+      0% { transform: translateX(100%); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+      0% { transform: translateX(-100%); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    .guidance {
+      background-color: #ede7f6;
+      padding: 15px;
+      border-left: 4px solid #512da8;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+
+    .question-box {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .deck {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      min-height: 60px;
+    }
+
+    .card {
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 50px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .submit-btn, .huffman-btn {
+      background-color: #512da8;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      margin: 8px 10px 8px 0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .submit-btn {
+      display: none;
+    }
+
+    .answer-box {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: 500;
+      display: none;
+      color: green;
+    }
+
+    .loading {
+      display: none;
+      margin-top: 15px;
+      font-style: italic;
+    }
+
+    .explanation-box {
+      margin-top: 20px;
+      background-color: #f3e5f5;
+      border: 1px dashed #7e57c2;
+      padding: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .explanation-box:hover {
+      background-color: #e1bee7;
+    }
+
+    #explanationText {
+      margin-top: 10px;
+      display: none;
+      color: #555;
+    }
+
+    #answerInput {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    @media (max-width: 600px) {
+      .deck {
+        justify-content: center;
+      }
+
+      .navbar {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      #answerInput {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <h1>Huffman Morse Challenge</h1>
+    <div class="dropdown">
+      <button class="dropdown-toggle" onclick="toggleDropdown()">👤</button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <p id="usernameDisplay">Username</p>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-slide" id="questionContainer">
+    <div class="guidance" id="guidanceSteps">Guidance goes here...</div>
+    <div class="question-box" id="questionText">Question text appears here</div>
+
+    <div class="deck" id="deckContainer"></div>
+
+    <input type="text" id="answerInput" placeholder="Type your answer..." oninput="handleTyping(event)" />
+    <button class="submit-btn" id="submitButton" onclick="submitAnswer()">Submit</button>
+
+    <div class="loading" id="loading">Loading...</div>
+    <div class="answer-box" id="answerBox">Your answer will appear here</div>
+
+    <div class="explanation-box" onmouseover="showExplanation()">
+        See Explanation for Morse to Text
+        <div id="explanationTextMorseToText">
+          <p>In the context of Morse code to text conversion, 
+            Huffman coding can be used to compress the Morse code sequence, 
+            mapping each Morse symbol (dot, dash) to a unique binary code. 
+            Evaluating an answer involves converting the given Morse code back 
+            into text using the Huffman coding table, ensuring accuracy in the decoding process.
+          </p>
+        </div>
+      </div>
+      <div class="explanation-box" onmouseover="showExplanation()">
+        See Explanation for Text to Morse
+        <div id="explanationTextToTextMorse">
+          <p>When converting from text to Morse code, Huffman coding can 
+            optimize the representation of the message by minimizing the 
+            length of frequently used characters. Evaluating an answer involves 
+            converting the given Morse code back to text, ensuring it matches the
+             original text based on the encoded frequencies and patterns.
+            
+          </p>
+        </div>
+      </div>
+    <button class="huffman-btn" onclick="window.open('/tree','_blank')">See Huffman Tree</button>
+    <button class="huffman-btn" onclick="loadPrevQuestion()">⬅ Previous</button>
+    <button class="huffman-btn" onclick="loadNextQuestion()">Next ➡</button>
+    <button class="huffman-btn" onclick="window.open('/start-test')">Start Test ➡</button>
+  </div>
+
+  <script>
+    let answer = "";
+    let correctAnswer = "";
+    let questionType = "";
+    const questionPool = [
+      { type: "text-to-morse", question: "HELLO", answer: "--. --- . . -." },
+      { type: "text-to-morse", question: "WORLD", answer: ".. .- -. -- -.." },
+      { type: "morse-to-text", question: ".-.", answer: "SOS" },
+      { type: "morse-to-text", question: ". .- -- .", answer: "TEST" },
+    ];
+    let currentIndex = 0;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const storedUsername = localStorage.getItem("username");
+      if (storedUsername) {
+        document.getElementById("usernameDisplay").innerText = storedUsername;
+      }
+      loadQuestion(currentIndex, 'right');
+    });
+
+    function loadQuestion(index, direction = 'right') {
+      const container = document.getElementById("questionContainer");
+      container.classList.remove("slide-in-left", "slide-in-right");
+      void container.offsetWidth;
+      container.classList.add(direction === 'right' ? "slide-in-right" : "slide-in-left");
+
+      const q = questionPool[index % questionPool.length];
+      questionType = q.type;
+      correctAnswer = q.answer;
+
+      document.getElementById("guidanceSteps").innerText =
+        questionType === "text-to-morse"
+          ? "Step 1: Break each letter → Step 2: Convert to Morse → Step 3: Join with space"
+          : "Step 1: Split Morse → Step 2: Match Morse to letter → Step 3: Form the word";
+
+      document.getElementById("questionText").innerText =
+        questionType === "text-to-morse"
+          ? `Convert this to Morse: ${q.question}`
+          : `Convert this to Text: ${q.question}`;
+
+      document.getElementById("submitButton").innerText =
+        questionType === "text-to-morse" ? "Get Morse Code" : "Get Text";
+
+      document.getElementById("answerInput").value = "";
+      document.getElementById("deckContainer").innerHTML = "";
+      document.getElementById("answerBox").style.display = "none";
+      document.getElementById("submitButton").style.display = "none";
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("explanationText").style.display = "none";
+    }
+
+    function loadNextQuestion() {
+      currentIndex++;
+      if (currentIndex >= questionPool.length) currentIndex = 0;
+      loadQuestion(currentIndex, 'right');
+    }
+
+    function loadPrevQuestion() {
+      currentIndex--;
+      if (currentIndex < 0) currentIndex = questionPool.length - 1;
+      loadQuestion(currentIndex, 'left');
+    }
+
+    function handleTyping(e) {
+      const deck = document.getElementById("deckContainer");
+      const value = e.target.value.toUpperCase();
+      deck.innerHTML = "";
+
+      [...value].forEach((char) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerText = char;
+        deck.appendChild(card);
+      });
+
+      document.getElementById("submitButton").style.display = value.length > 0 ? "inline-block" : "none";
+      answer = value;
+    }
+
+    function submitAnswer() {
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("submitButton").style.display = "none";
+      setTimeout(() => {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("answerBox").style.display = "block";
+        document.getElementById("answerBox").innerText = `✅ Correct Answer: ${correctAnswer}`;
+      }, 2000);
+    }
+
+    function showExplanation() {
+      document.getElementById("explanationText").style.display = "block";
+    }
+
+    function toggleDropdown() {
+      const menu = document.getElementById("dropdownMenu");
+      menu.classList.toggle("active");
+    }
+
+    function logout() {
+      localStorage.removeItem("username");
+      window.location.href = "/";
+    }
+  </script>
+</body>
+</html>

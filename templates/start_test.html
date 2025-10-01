@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Morse Code Game</title>
+  <style>
+    body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(120deg, #000000, #1a1a1a, #000000);
+    background-size: 400% 400%;
+    animation: bgShift 20s ease infinite;
+    color: #00ffcc;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  .stars, .twinkling {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: -1;
+  }
+
+  .stars {
+    background: #000 url("https://www.transparenttextures.com/patterns/stardust.png") repeat top center;
+    animation: moveStars 200s linear infinite;
+    opacity: 0.4;
+  }
+  
+  .twinkling {
+    background: transparent url("https://www.transparenttextures.com/patterns/tiny-grid.png") repeat top center;
+    animation: twinkle 100s linear infinite;
+    opacity: 0.2;
+  }
+  
+  @keyframes moveStars {
+    from { background-position: 0 0; }
+    to { background-position: -10000px 5000px; }
+  }
+  
+  @keyframes twinkle {
+    from { background-position: 0 0; }
+    to { background-position: 10000px 10000px; }
+  }
+
+  .loader {
+    border: 8px solid rgba(255, 255, 255, 0.1);
+    border-top: 8px solid #00fff7;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+  }
+  
+  @keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  
+  
+  
+  .loader-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #000;
+    color: #00ffcc;
+    font-size: 2rem;
+    animation: neonFlicker 2s infinite;
+  }
+  
+  @keyframes neonFlicker {
+    0% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+    25% { color: #00ffff; text-shadow: 0 0 20px #00ffff; }
+    50% { color: #00ccff; text-shadow: 0 0 30px #00ccff; }
+    75% { color: #00ffcc; text-shadow: 0 0 20px #00ffcc; }
+    100% { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+  }
+  .hidden {
+    display: none;
+  }
+  
+  .game-container {
+    width: 100%;
+    max-width: 600px;
+    padding: 2rem;
+    text-align: center;
+    animation: fadeIn 1s ease-in-out;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 20px;
+    box-shadow: 0 0 20px #00ffcc40;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  
+.timer, .score {
+  color: #00fff7;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  width: 20%;
+}
+  
+  .morse-display {
+    font-size: 3rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.6);
+    border: 2px solid #00ffcc;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #00ffcc80;
+    animation: pulse 2s infinite ease-in-out;
+  }
+
+  .morse-display:hover {
+    box-shadow: 0 0 40px #00ffccaa, 0 0 80px #00ffcc55;
+    transition: box-shadow 0.3s ease-in-out;
+  }
+
+  @keyframes typewriter {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  
+  .morse-display.typing {
+    overflow: hidden;
+    white-space: nowrap;
+    width: 0;
+    animation: typewriter 1s steps(10) forwards;
+  }
+  
+  
+  @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 10px #00ffcc; }
+    50% { transform: scale(1.05); box-shadow: 0 0 20px #00ffcc; }
+    100% { transform: scale(1); box-shadow: 0 0 10px #00ffcc; }
+  }
+  
+  .input-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .input-area input {
+    padding: 12px;
+    font-size: 1rem;
+    width: 70%;
+    border: none;
+    border-radius: 8px;
+    background-color: #333;
+    color: #fff;
+    box-shadow: 0 0 10px #000;
+    transition: all 0.3s ease;
+  }
+  
+  .input-area input:focus {
+    outline: none;
+    box-shadow: 0 0 12px #00ffcc;
+  }
+  
+  .input-area button {
+    padding: 12px 24px;
+    font-size: 1rem;
+    background: linear-gradient(45deg, #00ffcc, #0066ff);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  
+  .input-area button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #00ffcc;
+  }
+
+  .input-area button:active {
+    transform: scale(0.95);
+    box-shadow: 0 0 10px #00ffcc inset;
+  }
+
+  .morse-display.game-over {
+    animation: fadeGlow 1.5s infinite alternate;
+  }
+  
+  @keyframes fadeGlow {
+    from { opacity: 0.6; text-shadow: 0 0 10px #00ffcc; }
+    to { opacity: 1; text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc88; }
+  }
+  
+  
+  #result {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ff4f4f;
+    animation: fadeIn 0.5s ease-in;
+  }
+ 
+  
+.progress-bar {
+  flex: 1;
+  margin: 0 20px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  position: relative;
+  box-shadow: 0 0 10px rgba(0, 255, 247, 0.4);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, #00fff7, #006eff);
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+
+
+#progress-fill.red {
+  background-color: #ff4f4f !important;
+}
+
+@keyframes pulseRed {
+  0% { color: #ff4f4f; text-shadow: 0 0 5px #ff4f4f; }
+  50% { color: #ff9999; text-shadow: 0 0 15px #ff4f4f; }
+  100% { color: #ff4f4f; text-shadow: 0 0 5px #ff4f4f; }
+}
+
+.pulse-red {
+  animation: pulseRed 1s infinite;
+  color: #ff4f4f !important;
+}
+
+
+  </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+  
+  <div id="loader" class="loader-container">
+    <div class="loader"></div>
+  </div>
+
+  
+  <div id="game" class="game-container hidden">
+    <div class="top-bar">
+      <div class="timer">Time Left <span id="timer">05:00</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="score">Question <span id="question-number">1</span>/5</div>
+    </div>
+
+    <div class="morse-display-container">
+      <div class="neon-box">
+        <h2 id="morse-code">Loading...</h2>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your answer here..." />
+      <button onclick="submitAnswer()">Submit</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  
+  <audio id="correct-sound" src="{{ url_for('static', filename='well_done.mp3') }}" preload="auto"></audio>
+  <audio id="wrong-sound" src="{{ url_for('static', filename='wrong_answer.mp3') }}" preload="auto"></audio>
+  
+
+  <script>const morseMap = {
+  "--. --- . . -.": "HELLO",
+  ".. -. --- . .-.": "WORLD",
+  ".. -. .-. -.. --- ---": "GOODBYE",
+  "-. --. ... .. -. .": "THANKS",
+  "-. -. ... --- .. .- .- .": "COMPUTER",
+  ".--. -.-- - .... --- -.": "PYTHON",
+  "-- .- -.-. .... .. -. .": "MACHINE",
+  ".--- .- ...- .- ... -.-. .-. .. .--. -": "JAVASCRIPT",
+  "-.. . ...- . .-.. --- .--. . .-.": "DEVELOPER",
+  "-.. .- - .- -... .- ... .": "DATABASE"
+
+  }
+  
+  
+  const loader = document.getElementById("loader");
+  const game = document.getElementById("game");
+  const morseCodeEl = document.getElementById("morse-code");
+  const timerEl = document.getElementById("timer");
+  const questionNumEl = document.getElementById("question-number");
+  const resultEl = document.getElementById("result");
+  const correctSound = document.getElementById("correct-sound");
+  const wrongSound = document.getElementById("wrong-sound");
+  
+  let currentAnswer = "";
+  let question = 0;
+  let score = 0;
+  let timeLeft = 300;
+  
+  const getRandomLetter = () => {
+    const keys = Object.keys(morseMap);
+    return keys[Math.floor(Math.random() * keys.length)];
+  };
+  
+  const loadNextQuestion = () => {
+    const letter = getRandomLetter();
+    currentAnswer = letter;
+    morseCodeEl.textContent = morseMap[letter];
+    document.getElementById("user-input").value = "";
+    resultEl.textContent = "";
+    questionNumEl.textContent = question + 1;
+  };
+  
+  const submitAnswer = () => {
+    const userInput = document.getElementById("user-input").value.toUpperCase();
+    if (userInput === currentAnswer) {
+      resultEl.textContent = "✅ Correct!";
+      resultEl.style.color = "#00ffcc";
+      score++;
+      correctSound.play();
+    } else {
+      resultEl.textContent = `❌ Wrong! It was ${currentAnswer}`;
+      resultEl.style.color = "#ff4f4f";
+      wrongSound.play();
+    }
+  
+    question++;
+    if (question < 5) {
+      setTimeout(loadNextQuestion, 1000);
+    } else {
+      setTimeout(() => {
+        morseCodeEl.textContent = "🎮 Game Over!";
+        document.querySelector(".input-area").style.display = "none";
+        resultEl.textContent = `You got ${score} out of 5 correct.`;
+        resultEl.style.color = "#00ffcc";
+        if (score === 5) {
+          launchConfetti();
+        }
+        
+      }, 1000);
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      submitAnswer();
+    }
+  });
+  
+  
+  const startTimer = () => {
+    const progressBar = document.getElementById("progress-fill");
+    const timerElement = document.getElementById("timer");
+  
+    progressBar.style.width = "100%";
+  
+    const interval = setInterval(() => {
+      timeLeft--;
+      const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const seconds = String(timeLeft % 60).padStart(2, '0');
+      timerEl.textContent = `${minutes}:${seconds}`;
+      progressBar.style.width = `${(timeLeft / 300) * 100}%`;
+
+      if (timeLeft <= 30) {
+        progressBar.style.backgroundColor = "#ff4f4f";
+      } else {
+        progressBar.style.backgroundColor = "#00ffcc"; 
+      }
+      
+  
+      
+    if (timeLeft <= 30) {
+      timerElement.classList.add("pulse-red");
+      progressBar.classList.add("red");  
+    } else {
+      timerElement.classList.remove("pulse-red");
+      progressBar.classList.remove("red"); 
+    }
+  
+      if (timeLeft <= 0 || question >= 5) {
+        clearInterval(interval);
+        morseCodeEl.textContent = "⏰ Time's Up!";
+        document.querySelector(".input-area").style.display = "none";
+        resultEl.textContent = `You got ${score} out of 5 correct.`;
+        resultEl.style.color = "#00ffcc";
+        if (score === 5) {
+          launchConfetti();
+        }
+        
+      }
+    }, 1000);
+  };
+  
+  
+  
+  setTimeout(() => {
+    loader.classList.add("hidden");
+    game.classList.remove("hidden");
+    loadNextQuestion();
+    startTimer();
+  }, 2500);
+
+  morseCodeEl.classList.remove("typing");
+void morseCodeEl.offsetWidth; 
+morseCodeEl.classList.add("typing");
+
+morseCodeEl.classList.add("game-over");
+
+const launchConfetti = () => {
+  confetti({
+    particleCount: 150,
+    spread: 100,
+    origin: { y: 0.6 }
+  });
+};
+
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+</body>
+</html>

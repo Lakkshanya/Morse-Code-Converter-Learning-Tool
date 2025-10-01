@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Huffman-Based Morse Code Translator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f2922, #71d8a8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      animation: fadeIn 1.5s ease-in-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #fff;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 4px #000;
+      text-align: center;
+    }
+
+    p {
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .card-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      width: 250px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .icon {
+      font-size: 50px;
+      margin: 20px 0;
+      color: #1f4037;
+      animation: pulse 2s infinite;
+    }
+
+    .top-image {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .btn {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background-color: #1f4037;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #0f2027;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Canvas styling */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas for moving background -->
+  <canvas id="backgroundCanvas"></canvas>
+  
+  <img src="https://play-lh.googleusercontent.com/llCtGAWD4Fgqi3v1DhTMIhQC9w-KU5Igs-4J0C5bSRdbmVfNCsTQh-OTqrHsaot8pPs" 
+       alt="Lock Icon" class="top-image">
+  
+  <h1>🔐 Huffman-Based Morse Translator</h1>
+  <p>Welcome to your go-to tool for encrypting, decrypting, and learning Morse code!</p>
+  
+  <div class="card-container">
+    <!-- Encryption Card -->
+    <div class="card">
+      <div class="icon"><i class="fas fa-lock"></i></div>
+      <button class="btn" onclick="location.href='/encrypt'">Encryption</button>
+    </div>
+
+    <!-- Decryption Card -->
+    <div class="card">
+      <div class="icon"><i class="fas fa-unlock"></i></div>
+      <button class="btn" onclick="location.href='/decrypt'">Decryption</button>
+    </div>
+
+    <!-- Learning Card -->
+    <div class="card">
+      <div class="icon"><i class="fas fa-book"></i></div>
+      <button class="btn" onclick="location.href='/1index'">Learning</button>
+    </div>
+  </div>
+
+  <script>
+    // Get canvas element
+    const canvas = document.getElementById('backgroundCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Set canvas size to fill screen
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Define particle effect variables
+    const particles = [];
+    const particleCount = 100;
+    const colors = ['#3E9B74', '#1f4037', '#A2F3A9'];
+
+    function createParticle(x, y) {
+      const speed = Math.random() * 1 + 0.5;
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = {
+        x: Math.cos(angle) * speed,
+        y: Math.sin(angle) * speed
+      };
+      const size = Math.random() * 3 + 2;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      particles.push({ x, y, velocity, size, color });
+    }
+
+    function updateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        const particle = particles[i];
+        particle.x += particle.velocity.x;
+        particle.y += particle.velocity.y;
+        particle.size *= 0.99;
+        if (particle.size < 0.2) particles.splice(i, 1);
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fillStyle = particle.color;
+        ctx.fill();
+      }
+    }
+
+    function animate() {
+      createParticle(Math.random() * canvas.width, Math.random() * canvas.height);
+      updateParticles();
+      requestAnimationFrame(animate);
+    }
+
+    // Start the animation
+    animate();
+
+    // Resize canvas on window resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
